@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEMS — Student Engagement Monitoring System</title>
+</head>
+<style>
+      :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2f6fed;
+      --secondary: #4fd39a;
+      --danger: #ff6b6b;
+      --text: #333;
+      --muted: #777;
+      --border: #e0e6ef;
+      --radius: 10px;
+      font-family: "Poppins", system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      padding: 24px 40px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      padding: 18px 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 18px;
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--muted);
+      display: block;
+      margin-top: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      margin-top: 4px;
+      background: #f9f9f9;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      padding: 10px 14px;
+      border: none;
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover { background: #1f57cc; }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    img.preview {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .stat-box {
+      flex: 1;
+      background: #f8faff;
+      border-radius: var(--radius);
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-box h3 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .stat-box p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #f9fbff;
+    }
+
+    td button {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    td button:hover { color: var(--primary); }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .high { background: #d3f9e8; color: #0b7a3e; }
+    .med { background: #fff3cd; color: #996c00; }
+    .low { background: #ffe3e3; color: #b00020; }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #f0f2f7;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 700px;
+      width: 90%;
+      padding: 20px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    .activity-img {
+      width: 100%;
+      border-radius: var(--radius);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; padding: 20px; }
+    }
+</style>
+
+<body>
+  <header>
+    <div>
+      <h1>SEMS — Student Engagement Monitoring System</h1>
+      <p>Track student participation and performance</p>
+    </div>
+    <div style="text-align:right;font-size:14px;">
+      <strong><img
+          src="https://th.bing.com/th/id/OIP.Z9uuqGMWiPUQdL8ZSpY3TQHaHa?w=167&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+          alt="sems" height="70px" style="border-radius: 50px;"></strong>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Log New Activity</h2>
+      <form id="activityForm">
+        <label>Student Name</label>
+        <input type="text" id="studentName" required />
+
+        <label>Activity Type</label>
+        <select id="activityType">
+          <option value="peer">Peer Collaboration (5 pts)</option>
+          <option value="project">Project Contribution (8 pts)</option>
+          <option value="self">Self Study (3 pts)</option>
+          <option value="presentation">Presentation (6 pts)</option>
+          <option value="workshop">Workshop (4 pts)</option>
+        </select>
+
+        <label>Description</label>
+        <textarea id="activityDesc" placeholder="Describe what was done..." required></textarea>
+
+        <label>Date</label>
+        <input type="date" id="activityDate" />
+
+        <label>Upload Work Image</label>
+        <input type="file" id="activityImage" accept="image/*" />
+        <img id="preview" class="preview" alt="Preview" />
+
+        <div style="margin-top:12px;display:flex;gap:10px;">
+          <button class="btn" type="submit">Add Activity</button>
+          <button class="btn ghost" id="clearAll" type="button">Clear All</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat-box">
+          <h3 id="totalStudents">0</h3>
+          <p>Students Tracked</p>
+        </div>
+        <div class="stat-box">
+          <h3 id="totalEntries">0</h3>
+          <p>Activity Entries</p>
+        </div>
+        <div class="stat-box">
+          <h3 id="avgEngagement">0%</h3>
+          <p>Average Engagement</p>
+        </div>
+      </div>
+
+      <h2>Dashboard</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Entries</th>
+            <th>Points</th>
+            <th>Engagement</th>
+            <th>View</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTable"></tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    const POINTS = { peer:5, project:8, self:3, presentation:6, workshop:4 };
+    const KEY = "sems_v3";
+
+    const form = document.getElementById("activityForm");
+    const nameInput = document.getElementById("studentName");
+    const typeInput = document.getElementById("activityType");
+    const descInput = document.getElementById("activityDesc");
+    const dateInput = document.getElementById("activityDate");
+    const imgInput = document.getElementById("activityImage");
+    const imgPrev = document.getElementById("preview");
+    const tableBody = document.getElementById("studentsTable");
+    const totalStudents = document.getElementById("totalStudents");
+    const totalEntries = document.getElementById("totalEntries");
+    const avgEng = document.getElementById("avgEngagement");
+
+    dateInput.value = new Date().toISOString().slice(0,10);
+
+    imgInput.addEventListener("change", () => {
+      const f = imgInput.files[0];
+      if (f) {
+        const r = new FileReader();
+        r.onload = e => {
+          imgPrev.src = e.target.result;
+          imgPrev.style.display = "block";
+        };
+        r.readAsDataURL(f);
+      } else imgPrev.style.display = "none";
+    });
+
+    function load() { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    function save(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
+
+    async function toBase64(file) {
+      return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => res(reader.result);
+        reader.onerror = rej;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) return alert("Enter student name");
+
+      let imgData = "";
+      if (imgInput.files[0]) imgData = await toBase64(imgInput.files[0]);
+
+      const entry = {
+        id: Date.now(),
+        name,
+        type: typeInput.value,
+        desc: descInput.value,
+        date: dateInput.value,
+        pts: POINTS[typeInput.value] || 0,
+        img: imgData
+      };
+
+      const arr = load(); arr.push(entry); save(arr);
+      form.reset(); imgPrev.style.display = "none";
+      render();
+    });
+
+    document.getElementById("clearAll").addEventListener("click", () => {
+      if (confirm("Clear all saved entries?")) {
+        localStorage.removeItem(KEY);
+        render();
+      }
+    });
+
+    function compute(entries) {
+      const by = {};
+      entries.forEach(e => {
+        if (!by[e.name]) by[e.name] = { name: e.name, entries: 0, points: 0, items: [] };
+        by[e.name].entries++;
+        by[e.name].points += e.pts;
+        by[e.name].items.push(e);
+      });
+      Object.values(by).forEach(s => {
+        const idx = Math.min(1, s.points / (s.entries * 10));
+        s.score = Math.round(idx * 100);
+      });
+      return Object.values(by);
+    }
+
+    function render() {
+      const data = load();
+      const students = compute(data);
+      totalStudents.textContent = students.length;
+      totalEntries.textContent = data.length;
+      avgEng.textContent = students.length ? Math.round(students.reduce((a,b)=>a+b.score,0)/students.length) + "%" : "0%";
+      tableBody.innerHTML = "";
+
+      students.sort((a,b)=>b.score - a.score).forEach(s => {
+        const cls = s.score >= 70 ? "high" : (s.score >= 40 ? "med" : "low");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${s.name}</strong></td>
+          <td>${s.entries}</td>
+          <td>${s.points}</td>
+          <td><span class="pill ${cls}">${s.score}%</span></td>
+          <td><button onclick="view('${s.name}')">🔍</button></td>`;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function view(name) {
+      const entries = load().filter(e => e.name === name);
+      const modal = document.createElement("div");
+      modal.className = "modal";
+      modal.innerHTML = `
+        <div class="modal-content">
+          <h3>${name} — Engagement Report</h3>
+          ${entries.map(e => `
+            <div style="margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:8px;">
+              <strong>${e.type}</strong> (${e.date}) — ${e.pts} pts
+              <div style="color:#555;margin-top:4px">${e.desc}</div>
+              ${e.img ? `<img src="${e.img}" class="activity-img">` : ""}
+            </div>
+          `).join("")}
+          <div style="text-align:right">
+            <button class="btn ghost" onclick="this.closest('.modal').remove()">Close</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+
+    render();
+  </script>
+  <footer>
+    @Developed by Team 26E1157
+  </footer>
+</body>
+
+</html>
